@@ -1,0 +1,28 @@
+# Arduino
+*.o
+*.a
+*.so
+*.elf
+*.hex
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Build
+build/
+dist/
+
+# Backups
+*.bak
+*.tmp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Versioning
+.git/
