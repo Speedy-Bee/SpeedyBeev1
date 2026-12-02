@@ -7,6 +7,7 @@
 - 🎮 Robots minisumo RC (control remoto)
 - ⚽ Robots futbolistas RC
 - 📍 Robots seguidores de línea
+- 📱 Control desde el celular con la app SpeedyBee (BLE) o con mando de PS4
 
 ## 📋 Características Principales
 
@@ -65,9 +66,14 @@ SpeedyBeev1/
 │   ├── seguidor_linea.ino
 │   ├── line_sensors.h
 │   └── README.md
-└── 07_Librerías/
-    ├── SpeedyBeev1.h
-    └── examples/
+├── 07_Librerías/
+│   ├── SpeedyBeev1.h
+│   └── examples/
+└── 08_App_Control_BLE/
+    ├── SpeedyBee.apk
+    ├── firmware/
+    ├── app/
+    └── README.md
 ```
 
 ## 🚀 Inicio Rápido
@@ -115,6 +121,7 @@ void loop() {
 - [Control RC](./04_Minisumo_RC/README.md)
 - [Robot Futbolista](./05_Robot_Futbolista/README.md)
 - [Seguidor de Línea](./06_Seguidor_Linea/README.md)
+- [App de control BLE + mando PS4](./08_App_Control_BLE/README.md)
 
 ## 🔌 Requisitos de Hardware
 
@@ -129,7 +136,8 @@ void loop() {
 
 - **v1.0**: Control básico de motores y pulsadores
 - **v1.1**: (En desarrollo) Librerías de sensores
-- **v2.0**: (Planificado) Soporte Bluetooth/WiFi
+- **v2.0**: (En desarrollo) Soporte Bluetooth/WiFi
+  - ✅ App Android SpeedyBee por BLE para ESP32-C3 ([08_App_Control_BLE](./08_App_Control_BLE/README.md))
 
 ## 📝 Licencia
 
@@ -150,4 +158,4 @@ Las contribuciones son bienvenidas. Por favor:
 
 ---
 
-**Última actualización**: Junio 2026
+**Última actualización**: Diciembre 2026
