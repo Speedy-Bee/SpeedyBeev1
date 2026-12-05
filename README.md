@@ -2,6 +2,8 @@
 
 ![SpeedyBeev1](https://img.shields.io/badge/SpeedyBeev1-v1.0-brightgreen)
 
+🌐 **Sitio web:** https://speedy-bee.github.io/SpeedyBeev1/
+
 **SpeedyBeev1** es una placa de control versátil diseñada para proyectos de robótica compacta, incluyendo:
 - 🤖 Robots minisumo autónomos
 - 🎮 Robots minisumo RC (control remoto)
