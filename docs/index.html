@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpeedyBeev1 · Placa de control para robots autónomos</title>
+  <meta name="description" content="SpeedyBeev1 de SpeedyBee Robotics: placa compatible con Arduino para robots minisumo, futbolistas y seguidores de línea, con app Android por Bluetooth y mando de PS4.">
+  <meta property="og:title" content="SpeedyBeev1 · Placa de control para robots autónomos">
+  <meta property="og:description" content="Placa compatible con Arduino para minisumo, fútbol robótico y seguidores de línea. App Android por Bluetooth y mando de PS4.">
+  <meta property="og:image" content="https://speedy-bee.github.io/SpeedyBeev1/logo.png">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --miel: #EEB42B; --miel-osc: #C9930F; --miel-claro: #FFF4D6;
+      --negro: #121212; --carbon: #1C1C1E; --carbon-2: #2A2A2D;
+      --fondo: #F5F3EE; --borde: #E4E0D6; --texto: #1A1A1A; --suave: #6E6A62;
+      --f-titulo: 'Chakra Petch', system-ui, sans-serif;
+      --f-texto: 'IBM Plex Sans', system-ui, sans-serif;
+      --f-num: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--f-texto); color: var(--texto); background: var(--fondo); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: var(--f-titulo); line-height: 1.15; margin: 0; letter-spacing: .01em; }
+    a { color: inherit; }
+    code, pre, .mono { font-family: var(--f-num); }
+    .contenedor { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+    /* Barra */
+    .barra { position: sticky; top: 0; z-index: 20; background: rgba(18,18,18,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #2b2b2e; }
+    .barra .contenedor { display: flex; align-items: center; gap: 22px; height: 62px; }
+    .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-family: var(--f-titulo); font-weight: 700; font-size: 19px; }
+    .marca img { width: 36px; height: 36px; border-radius: 50%; background: #fff; }
+    .marca b { color: var(--miel); }
+    .barra nav { margin-left: auto; display: flex; gap: 20px; }
+    .barra nav a { color: #c9c6bf; text-decoration: none; font-weight: 500; font-size: 15px; }
+    .barra nav a:hover { color: var(--miel); }
+
+    /* Botones */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 2px solid transparent; transition: transform .15s, background .15s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-miel { background: var(--miel); color: var(--negro); }
+    .btn-miel:hover { background: #ffc53d; }
+    .btn-linea { border-color: #4a4a4e; color: #fff; }
+    .btn-linea:hover { border-color: var(--miel); color: var(--miel); }
+
+    /* Portada */
+    .portada { position: relative; overflow: hidden; background: var(--negro); color: #fff; padding: 72px 0 84px; }
+    .portada::before { content: ''; position: absolute; inset: 0; opacity: .07;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 32L0 82V66l28 16 28-16v16L28 98z' fill='none' stroke='%23EEB42B' stroke-width='1.5'/%3E%3C/svg%3E"); }
+    .portada .contenedor { position: relative; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+    .etiqueta-top { display: inline-block; font-family: var(--f-num); font-size: 13px; color: var(--miel); border: 1px solid rgba(238,180,43,.4); padding: 4px 10px; border-radius: 20px; margin-bottom: 18px; }
+    .portada h1 { font-size: clamp(40px, 6vw, 64px); }
+    .portada h1 span { color: var(--miel); }
+    .portada p.bajada { font-size: 19px; color: #cfcbc3; max-width: 560px; margin: 18px 0 30px; }
+    .acciones { display: flex; gap: 12px; flex-wrap: wrap; }
+    .logo-grande { justify-self: center; width: min(380px, 100%); aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(238,180,43,.12), 0 0 0 22px rgba(238,180,43,.06), 0 30px 80px rgba(0,0,0,.5); }
+    .logo-grande img { width: 92%; }
+    .datos { display: flex; gap: 28px; margin-top: 40px; flex-wrap: wrap; }
+    .datos div { border-left: 3px solid var(--miel); padding-left: 12px; }
+    .datos strong { display: block; font-family: var(--f-num); font-size: 22px; font-weight: 500; }
+    .datos span { color: #a8a49c; font-size: 14px; }
+
+    /* Secciones */
+    section { padding: 84px 0; }
+    .titulo-seccion { max-width: 680px; margin-bottom: 40px; }
+    .titulo-seccion small { font-family: var(--f-num); color: var(--miel-osc); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+    .titulo-seccion h2 { font-size: clamp(30px, 4vw, 40px); margin: 6px 0 12px; }
+    .titulo-seccion p { color: var(--suave); margin: 0; font-size: 17px; }
+    .oscuro { background: var(--negro); color: #e9e6df; }
+    .oscuro .titulo-seccion p { color: #a8a49c; }
+    .blanco { background: #fff; }
+
+    /* Proyectos */
+    .proyectos { display: grid; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); gap: 16px; }
+    .proyecto { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, transform .15s; text-decoration: none; }
+    .proyecto:hover { border-color: var(--miel); transform: translateY(-2px); }
+    .proyecto .ic { width: 52px; height: 52px; border-radius: 14px; background: var(--miel-claro); display: grid; place-items: center; font-size: 26px; }
+    .proyecto h3 { font-size: 20px; }
+    .proyecto p { margin: 0; color: var(--suave); font-size: 15px; flex: 1; }
+    .proyecto .ver { font-weight: 600; font-size: 14px; color: var(--miel-osc); }
+
+    /* Placa */
+    .placa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .placa-svg { width: 100%; height: auto; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); font-weight: 600; padding: 10px 12px; border-bottom: 2px solid var(--borde); }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--borde); }
+    td .mono { background: var(--miel-claro); padding: 2px 7px; border-radius: 5px; font-size: 14px; }
+    .tabla-grupo + .tabla-grupo { margin-top: 26px; }
+    .tabla-grupo h3 { font-size: 17px; margin-bottom: 6px; }
+    .caracteristicas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 40px; }
+    .caracteristica { background: var(--fondo); border-radius: 12px; padding: 16px 18px; }
+    .caracteristica b { display: block; font-family: var(--f-titulo); font-size: 17px; }
+    .caracteristica span { color: var(--suave); font-size: 14px; }
+
+    /* App */
+    .app-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: start; }
+    .pasos { list-style: none; padding: 0; margin: 0; counter-reset: paso; display: flex; flex-direction: column; gap: 18px; }
+    .pasos li { counter-increment: paso; display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+    .pasos li::before { content: counter(paso); width: 44px; height: 44px; border-radius: 12px; background: var(--miel); color: var(--negro); display: grid; place-items: center; font-family: var(--f-titulo); font-weight: 700; font-size: 20px; }
+    .pasos h3 { font-size: 18px; color: #fff; margin-bottom: 4px; }
+    .pasos p { margin: 0; color: #b9b5ad; font-size: 15px; }
+    .pasos code { color: var(--miel); font-size: 14px; }
+    .mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .mando { background: var(--carbon); border: 1px solid #2f2f33; border-radius: 16px; padding: 20px; }
+    .mando h3 { color: #fff; font-size: 17px; margin-bottom: 12px; }
+    .mando table td { border-color: #2f2f33; color: #d8d5ce; padding: 8px 6px; font-size: 14px; }
+    .mando table td:first-child { color: var(--miel); font-weight: 600; white-space: nowrap; }
+    .aviso-oscuro { margin-top: 16px; background: rgba(238,180,43,.1); border: 1px solid rgba(238,180,43,.3); border-radius: 12px; padding: 14px 16px; color: #e9e6df; font-size: 15px; }
+
+    /* Código */
+    .codigo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .codigo { background: var(--negro); border-radius: 14px; overflow: hidden; }
+    .codigo header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--carbon-2); color: #c9c6bf; font-size: 13px; font-family: var(--f-num); }
+    .codigo header button { border: 0; background: transparent; color: var(--miel); font: inherit; cursor: pointer; }
+    .codigo pre { margin: 0; padding: 18px; color: #e9e6df; font-size: 13.5px; line-height: 1.65; overflow-x: auto; }
+    .c-com { color: #8f8b83; } .c-kw { color: var(--miel); } .c-num { color: #7cc4ff; } .c-str { color: #9fe0a4; }
+
+    /* Seguridad y versiones */
+    .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .caja { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 26px; }
+    .caja h3 { font-size: 20px; margin-bottom: 14px; }
+    .caja ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .version { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+    .version:last-child { border-bottom: 0; }
+    .version b { font-family: var(--f-num); min-width: 48px; }
+    .estado { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
+    .estado.ok { background: #E3F5EA; color: #23955A; }
+    .estado.dev { background: var(--miel-claro); color: #8a6408; }
+
+    /* Pie */
+    footer { background: var(--negro); color: #a8a49c; padding: 44px 0; }
+    footer .contenedor { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    footer img { width: 54px; height: 54px; border-radius: 50%; background: #fff; }
+    footer b { color: #fff; font-family: var(--f-titulo); font-size: 18px; display: block; }
+    footer .derecha { margin-left: auto; display: flex; gap: 18px; }
+    footer a { color: var(--miel); text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .portada .contenedor, .placa-grid, .app-grid, .codigo-grid, .dos { grid-template-columns: 1fr; }
+      .logo-grande { width: 240px; grid-row: 1; }
+      .barra nav { display: none; }
+      .mandos { grid-template-columns: 1fr; }
+      section { padding: 60px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="#"><img src="logo.png" alt=""><span>Speedy<b>Bee</b>v1</span></a>
+    <nav>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#placa">La placa</a>
+      <a href="#app">App y mando</a>
+      <a href="#codigo">Código</a>
+      <a href="https://github.com/Speedy-Bee/SpeedyBeev1">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<section class="portada">
+  <div class="contenedor">
+    <div>
+      <span class="etiqueta-top">SpeedyBee Robotics · v1.0</span>
+      <h1>La placa para robots <span>chicos y rápidos</span></h1>
+      <p class="bajada">SpeedyBeev1 es una placa de control compatible con Arduino para armar robots minisumo, futbolistas y seguidores de línea, y manejarlos desde el celular por Bluetooth o con un mando de PS4.</p>
+      <div class="acciones">
+        <a class="btn btn-miel" href="https://github.com/Speedy-Bee/SpeedyBeev1/raw/main/08_App_Control_BLE/SpeedyBee.apk">📱 Descargar la app (APK)</a>
+        <a class="btn btn-linea" href="https://github.com/Speedy-Bee/SpeedyBeev1">Ver el código en GitHub</a>
+      </div>
+      <div class="datos">
+        <div><strong>2</strong><span>motores DC con PWM</span></div>
+        <div><strong>2 A</strong><span>por motor</span></div>
+        <div><strong>11,1 V</strong><span>batería LiPo 3S</span></div>
+        <div><strong>BLE</strong><span>app Android + PS4</span></div>
+      </div>
+    </div>
+    <div class="logo-grande"><img src="logo.png" alt="Logo de SpeedyBee"></div>
+  </div>
+</section>
+
+<section id="proyectos">
+  <div class="contenedor">
+    <div class="titulo-seccion">
+      <small>Qué podés armar</small>
+      <h2>Una placa, cinco robots</h2>
+      <p>Cada proyecto tiene su carpeta en el repositorio con las conexiones, la estrategia y el código base para empezar.</p>
+    </div>
+    <div class="proyectos">
+      <a class="proyecto" href="https://github.com/Speedy-Bee/SpeedyBeev1/tree/main/03_Minisumo_Autonomo">
+        <span class="ic">🤖</span><h3>Minisumo autónomo</h3>
+        <p>Busca al oponente con sensores infrarrojos, lo ataca de frente y retrocede al detectar el borde del ring.</p>
+        <span class="ver">Ver proyecto →</span>
+      </a>
+      <a class="proyecto" href="https://github.com/Speedy-Bee/SpeedyBeev1/tree/main/04_Minisumo_RC">
+        <span class="ic">🎮</span><h3>Minisumo RC</h3>
+        <p>Manejo en tiempo real por comandos serie o Bluetooth HC-05, con velocidad variable y lectura de sensores.</p>
+        <span class="ver">Ver proyecto →</span>
+      </a>
+      <a class="proyecto" href="https://github.com/Speedy-Bee/SpeedyBeev1/tree/main/05_Robot_Futbolista">
+        <span class="ic">⚽</span><h3>Robot futbolista</h3>
+        <p>Busca la pelota, la persigue y patea hacia el arco con un servo o solenoide. Modo ofensivo o defensivo.</p>
+        <span class="ver">Ver proyecto →</span>
+      </a>
+      <a class="proyecto" href="https://github.com/Speedy-Bee/SpeedyBeev1/tree/main/06_Seguidor_Linea">
+        <span class="ic">📍</span><h3>Seguidor de línea</h3>
+        <p>Tres sensores infrarrojos y control PID para seguir una línea negra de forma suave, incluso en curvas de 90°.</p>
+        <span class="ver">Ver proyecto →</span>
+      </a>
+      <a class="proyecto" href="#app">
+        <span class="ic">📱</span><h3>Control desde el celular</h3>
+        <p>App propia por Bluetooth BLE para la versión con ESP32-C3, con multitouch y soporte para mando de PS4.</p>
+        <span class="ver">Ver la app →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="placa" class="blanco">
+  <div class="contenedor">
+    <div class="titulo-seccion">
+      <small>La placa</small>
+      <h2>Pines y conexiones</h2>
+      <p>Todo lo que necesitás para cablear motores, pulsadores y sensores. Programala desde el Arduino IDE.</p>
+    </div>
+    <div class="placa-grid">
+      <svg class="placa-svg" viewBox="-30 0 580 380" role="img" aria-label="Esquema ilustrativo de la placa SpeedyBeev1 con sus conexiones">
+        <defs>
+          <pattern id="pcb" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#2f5d3a"/></pattern>
+        </defs>
+        <rect x="110" y="60" width="300" height="250" rx="18" fill="#1d3b26"/>
+        <rect x="110" y="60" width="300" height="250" rx="18" fill="url(#pcb)"/>
+        <rect x="110" y="60" width="300" height="250" rx="18" fill="none" stroke="#EEB42B" stroke-width="2"/>
+        <rect x="205" y="140" width="110" height="90" rx="8" fill="#121212"/>
+        <text x="260" y="182" text-anchor="middle" fill="#EEB42B" font-family="Chakra Petch, sans-serif" font-size="16" font-weight="700">SpeedyBee</text>
+        <text x="260" y="202" text-anchor="middle" fill="#c9c6bf" font-family="IBM Plex Mono, monospace" font-size="11">MCU · 16 MHz</text>
+        <!-- Motores -->
+        <g font-family="IBM Plex Mono, monospace" font-size="12">
+          <rect x="70" y="95" width="60" height="50" rx="6" fill="#121212"/><text x="100" y="117" text-anchor="middle" fill="#EEB42B" font-weight="700">M1</text><text x="100" y="133" text-anchor="middle" fill="#c9c6bf">D5 D6</text>
+          <rect x="390" y="95" width="60" height="50" rx="6" fill="#121212"/><text x="420" y="117" text-anchor="middle" fill="#EEB42B" font-weight="700">M2</text><text x="420" y="133" text-anchor="middle" fill="#c9c6bf">D10 D11</text>
+          <circle cx="175" cy="275" r="16" fill="#EEB42B"/><text x="175" y="279" text-anchor="middle" fill="#121212" font-weight="700">K1</text>
+          <circle cx="225" cy="275" r="16" fill="#EEB42B"/><text x="225" y="279" text-anchor="middle" fill="#121212" font-weight="700">K2</text>
+          <text x="200" y="306" text-anchor="middle" fill="#c9c6bf" font-size="11">D13 · D12</text>
+          <rect x="290" y="258" width="100" height="34" rx="5" fill="#121212"/><text x="340" y="279" text-anchor="middle" fill="#c9c6bf">SDA SCL</text>
+          <rect x="140" y="78" width="100" height="30" rx="5" fill="#121212"/><text x="190" y="98" text-anchor="middle" fill="#c9c6bf">RX TX</text>
+          <rect x="285" y="78" width="100" height="30" rx="5" fill="#B33"/><text x="335" y="98" text-anchor="middle" fill="#fff" font-weight="700">BAT 11,1V</text>
+        </g>
+        <!-- Etiquetas externas -->
+        <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#6E6A62">
+          <text x="62" y="124" text-anchor="end">Motor izq.</text>
+          <text x="458" y="124">Motor der.</text>
+          <text x="200" y="340" text-anchor="middle">Pulsadores START / MODO</text>
+          <text x="340" y="340" text-anchor="middle">Sensores I2C</text>
+          <text x="190" y="48" text-anchor="middle">Serie 115200</text>
+          <text x="335" y="48" text-anchor="middle">LiPo 3S · fusible 3,5 A</text>
+        </g>
+        <text x="260" y="372" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#9a968e">Esquema ilustrativo, no a escala</text>
+      </svg>
+
+      <div>
+        <div class="tabla-grupo">
+          <h3>Motores (PWM)</h3>
+          <table><thead><tr><th>Motor</th><th>Pin A</th><th>Pin B</th></tr></thead><tbody>
+            <tr><td>M1 · izquierdo</td><td><span class="mono">5</span></td><td><span class="mono">6</span></td></tr>
+            <tr><td>M2 · derecho</td><td><span class="mono">10</span></td><td><span class="mono">11</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="tabla-grupo">
+          <h3>Pulsadores</h3>
+          <table><thead><tr><th>Pulsador</th><th>Pin</th><th>Uso típico</th></tr></thead><tbody>
+            <tr><td>K1</td><td><span class="mono">13</span></td><td>START / PAUSA</td></tr>
+            <tr><td>K2</td><td><span class="mono">12</span></td><td>SELECT / MODO</td></tr>
+          </tbody></table>
+        </div>
+        <div class="tabla-grupo">
+          <h3>Sensores sugeridos</h3>
+          <table><thead><tr><th>Sensor</th><th>Pines</th></tr></thead><tbody>
+            <tr><td>Línea IR (izq · centro · der)</td><td><span class="mono">A0</span> <span class="mono">A1</span> <span class="mono">A2</span></td></tr>
+            <tr><td>Distancia HC-SR04 (opcional)</td><td><span class="mono">A3</span> trig · <span class="mono">A4</span> echo</td></tr>
+            <tr><td>Brújula / IMU</td><td>I2C <span class="mono">SDA</span> <span class="mono">SCL</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="caracteristicas">
+      <div class="caracteristica"><b>Compatible con Arduino</b><span>ATmega a 16 MHz, 32 KB de Flash y 2 KB de SRAM.</span></div>
+      <div class="caracteristica"><b>Potencia</b><span>11,1 V (LiPo 3S) hasta 1000 mAh, regulación a 5 V para la lógica.</span></div>
+      <div class="caracteristica"><b>Corriente</b><span>Hasta 2 A por motor y 3,5 A en total, con fusible de protección.</span></div>
+      <div class="caracteristica"><b>Comunicación</b><span>Serie a 115200 baudios e I2C de 100 a 400 kHz para sensores.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="oscuro">
+  <div class="contenedor">
+    <div class="titulo-seccion">
+      <small>App SpeedyBee · Bluetooth BLE</small>
+      <h2 style="color:#fff">Manejalo desde el celular</h2>
+      <p>App Android propia para la versión de la placa con ESP32-C3 Super Mini. No necesita RemoteXY ni librerías extra, y también acepta un mando de PS4 conectado al celular.</p>
+    </div>
+    <div class="app-grid">
+      <ol class="pasos">
+        <li><div><h3>Cargá el firmware</h3><p>En el Arduino IDE agregá <b>esp32 by Espressif</b>, abrí <code>SpeedBee_App_Firmware.ino</code>, elegí <b>ESP32C3 Dev Module</b> con <i>USB CDC On Boot</i> activado y subilo. El robot aparece por Bluetooth como <code>SpeedBee</code>.</p></div></li>
+        <li><div><h3>Instalá la app</h3><p>Descargá <a href="https://github.com/Speedy-Bee/SpeedyBeev1/raw/main/08_App_Control_BLE/SpeedyBee.apk" style="color:var(--miel)">SpeedyBee.apk</a> en el celular y permití instalar apps de origen desconocido. Requiere Android 5.0 o superior con Bluetooth BLE.</p></div></li>
+        <li><div><h3>Conectá y a jugar</h3><p>Tocá <b>Conectar</b> y elegí tu robot (los SpeedyBee aparecen primero con 🐝). Las flechas mueven el robot y la barra de arriba limita la velocidad del 20 % al 100 %.</p></div></li>
+      </ol>
+      <div>
+        <div class="mandos">
+          <div class="mando">
+            <h3>📱 En pantalla</h3>
+            <table><tbody>
+              <tr><td>▲ / ▼</td><td>Avanzar / retroceder</td></tr>
+              <tr><td>◀ / ▶</td><td>Girar</td></tr>
+              <tr><td>▲ + ▶</td><td>Curva (multitouch)</td></tr>
+              <tr><td>Barra</td><td>Velocidad máxima</td></tr>
+            </tbody></table>
+          </div>
+          <div class="mando">
+            <h3>🎮 Mando de PS4</h3>
+            <table><tbody>
+              <tr><td>R2 / L2</td><td>Acelerar / reversa</td></tr>
+              <tr><td>Palanca izq.</td><td>Dirección</td></tr>
+              <tr><td>○</td><td>Freno (STOP)</td></tr>
+              <tr><td>L1 / R1</td><td>Velocidad −10 % / +10 %</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+        <div class="aviso-oscuro">🛡️ <b>Freno de seguridad:</b> si se corta el Bluetooth, salís de la app o no llegan órdenes durante 500 ms, el robot se detiene solo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="codigo">
+  <div class="contenedor">
+    <div class="titulo-seccion">
+      <small>Inicio rápido</small>
+      <h2>Tus primeras líneas de código</h2>
+      <p>Las librerías del repositorio te dejan mover motores y leer pulsadores con muy poco código. Velocidad de 0 a 255.</p>
+    </div>
+    <div class="codigo-grid">
+      <div class="codigo">
+        <header><span>motores.ino</span><button data-copiar>Copiar</button></header>
+<pre><span class="c-kw">#include</span> <span class="c-str">"01_Motor_Control/motor_library.h"</span>
+
+MotorController motor;
+
+<span class="c-kw">void</span> setup() {
+  motor.begin();
+}
+
+<span class="c-kw">void</span> loop() {
+  motor.setSpeed(M1, <span class="c-num">180</span>);  <span class="c-com">// 0-255</span>
+  motor.setSpeed(M2, <span class="c-num">180</span>);
+  delay(<span class="c-num">3000</span>);
+  motor.stop();
+}</pre>
+      </div>
+      <div class="codigo">
+        <header><span>pulsadores.ino</span><button data-copiar>Copiar</button></header>
+<pre><span class="c-kw">#include</span> <span class="c-str">"02_Button_Input/button_handler.h"</span>
+
+ButtonHandler buttons;
+
+<span class="c-kw">void</span> setup() {
+  buttons.begin();
+}
+
+<span class="c-kw">void</span> loop() {
+  <span class="c-kw">if</span> (buttons.isPressed(K1)) {
+    Serial.println(<span class="c-str">"K1 PRESIONADO"</span>);
+  }
+}</pre>
+      </div>
+    </div>
+    <p style="margin-top:22px;color:var(--suave)">¿Primera vez? Probá también <a href="https://speedy-bee.github.io/speedybee-bloques/" style="color:var(--miel-osc);font-weight:600">Bloques Robot</a>: programación por bloques del robot minisumo, con simulación en 3D y descarga del <code>.ino</code>.</p>
+  </div>
+</section>
+
+<section class="blanco">
+  <div class="contenedor dos">
+    <div class="caja">
+      <h3>⚠️ Antes de encender</h3>
+      <ul>
+        <li>Usá siempre un fusible de 3,5 A y revisá la polaridad de la batería.</li>
+        <li>Conectá la batería con un conector XT60 y desconectala al terminar.</li>
+        <li>Revisá que no haya cortocircuitos antes de energizar.</li>
+        <li>Si vas a usar más del 90 % de PWM de forma continua, agregá disipadores.</li>
+        <li>Rango de trabajo: de 0 °C a 50 °C.</li>
+      </ul>
+    </div>
+    <div class="caja">
+      <h3>Versiones del firmware</h3>
+      <div class="version"><b>v1.0</b><span>Control básico de motores y pulsadores <span class="estado ok">Disponible</span></span></div>
+      <div class="version"><b>v1.1</b><span>Librerías de sensores <span class="estado dev">En desarrollo</span></span></div>
+      <div class="version"><b>v2.0</b><span>Bluetooth y WiFi · la app Android por BLE para ESP32-C3 ya está lista <span class="estado dev">En desarrollo</span></span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenedor">
+    <img src="logo.png" alt="">
+    <div><b>SpeedyBee Robotics</b>Robots autónomos compactos · Licencia MIT</div>
+    <div class="derecha">
+      <a href="https://github.com/Speedy-Bee/SpeedyBeev1">Repositorio</a>
+      <a href="https://github.com/Speedy-Bee/SpeedyBeev1/blob/main/HARDWARE.md">Guía de hardware</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('[data-copiar]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.closest('.codigo').querySelector('pre').innerText);
+        b.textContent = '¡Copiado!';
+      } catch { b.textContent = 'No se pudo copiar'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 1800);
+    });
+  });
+</script>
+</body>
+</html>
